@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>by.bsuir</groupId>
+        <artifactId>kinopotok-lab3</artifactId>
+        <version>1.0.0</version>
+    </parent>
+    <artifactId>graphql-gateway</artifactId>
+
+    <dependencies>
+        <dependency><groupId>by.bsuir</groupId><artifactId>contracts</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>identity-service</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>catalog-service</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>subscription-service</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>playback-service</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>recommendation-service</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>payment-service</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>notification-service</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>analytics-service</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>auth-service</artifactId><version>${project.version}</version></dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-graphql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-netty-shaded</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.graphql</groupId>
+            <artifactId>spring-graphql-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution><goals><goal>repackage</goal></goals></execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

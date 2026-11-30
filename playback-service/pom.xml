@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+  <parent><groupId>by.bsuir</groupId><artifactId>kinopotok-lab3</artifactId><version>1.0.0</version></parent>
+  <artifactId>playback-service</artifactId>
+  <dependencies>
+    <dependency><groupId>by.bsuir</groupId><artifactId>contracts</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>org.springframework</groupId><artifactId>spring-context</artifactId></dependency>
+  </dependencies>
+</project>

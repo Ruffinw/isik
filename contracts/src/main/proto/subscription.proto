@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package kinopotok.subscription.v1;
+
+option java_multiple_files = true;
+option java_package = "by.bsuir.kinopotok.grpc.subscription";
+
+service SubscriptionApi {
+  rpc GetCurrent(UserRequest) returns (SubscriptionReply);
+  rpc CheckEntitlement(UserRequest) returns (EntitlementReply);
+  rpc StartSubscription(StartSubscriptionRequest) returns (SubscriptionReply);
+  rpc CancelSubscription(UserRequest) returns (SubscriptionReply);
+}
+
+message UserRequest { string user_id = 1; }
+
+message StartSubscriptionRequest {
+  string user_id = 1;
+  string plan_code = 2;
+  bool auto_renew = 3;
+}
+
+message SubscriptionReply {
+  bool exists = 1;
+  string id = 2;
+  string plan_code = 3;
+  string price = 4;
+  int32 period_days = 5;
+  string max_quality = 6;
+  string status = 7;
+  string starts_at = 8;
+  string ends_at = 9;
+  bool auto_renew = 10;
+}
+
+message EntitlementReply {
+  bool active = 1;
+  string max_quality = 2;
+  string expires_at = 3;
+  string subscription_id = 4;
+}

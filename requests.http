@@ -1,0 +1,29 @@
+### Вход зрителя. Скопируйте accessToken в переменную token ниже.
+POST http://localhost:8080/graphql
+Content-Type: application/json
+X-Correlation-Id: idea-login-demo
+
+{
+  "query": "mutation { login(input: {email: \"viewer@kinopotok.by\", password: \"viewer123\"}) { accessToken expiresAt user { email roles } } }"
+}
+
+###
+@token = paste-access-token-here
+
+### Фильтрация, сортировка и агрегация
+POST http://localhost:8080/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query { contentList(filter: {categorySlug: \"science-fiction\", minRating: 8.5}, sort: {field: RATING, direction: DESC}) { id title avgRating } catalogSummary { publishedCount averageRating totalPopularity } }"
+}
+
+### Бизнес-операция просмотра
+POST http://localhost:8080/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "mutation { recordViewing(input: {contentId: \"11111111-1111-1111-1111-111111111111\", progressSec: 3600, device: \"web\"}) { id progressSec completed device } }"
+}

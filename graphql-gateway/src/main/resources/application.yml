@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: kinopotok-graphql-gateway
+  graphql:
+    path: /graphql
+    graphiql:
+      enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 2s
+      timeout: 2s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: kinopotok-notification-service
+
+server:
+  port: 8080
+
+kinopotok:
+  redis:
+    enabled: false
+  kafka:
+    enabled: false
+  kafka-topic: kinopotok.domain-events
+  grpc:
+    port: 9090
+    timeout: 800ms
+    max-attempts: 3
+    retry-backoff: 100ms
+  cache:
+    content-ttl: 5m
+  security:
+    jwt-secret: ${JWT_SECRET:kinopotok-laboratory-secret-key-2026-change-me}
+    session-ttl: 2h
+
+logging:
+  pattern:
+    level: "%5p [corr:%X{correlationId:-system}]"
+  level:
+    root: INFO
+    by.bsuir.kinopotok: DEBUG

@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="KinopotokApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="graphql-gateway" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="by.bsuir.kinopotok.KinopotokApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

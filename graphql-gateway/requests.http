@@ -1,0 +1,15 @@
+### Каталог, связанные данные и пользовательские read-модели
+POST http://localhost:8080/graphql
+Content-Type: application/json
+
+{
+  "query": "query { me { displayName roles } contentList(filter: {categorySlug: \"science-fiction\", minRating: 8.5}, sort: {field: RATING, direction: DESC}) { id title avgRating categories { name } } mySubscription { planCode status endsAt } myViewingHistory(limit: 1) { content { title } progressSec completed } recommendations(limit: 2) { content { title } score reason } myNotifications(unreadOnly: true) { title read } analyticsDashboard(from: \"2026-10-17\", to: \"2026-10-19\") { viewsCount revenue topContent { contentId viewsCount avgRating } } }"
+}
+
+### Получение объекта по идентификатору
+POST http://localhost:8080/graphql
+Content-Type: application/json
+
+{
+  "query": "query { content(id: \"11111111-1111-1111-1111-111111111112\") { title type year durationMin categories { name slug } } }"
+}

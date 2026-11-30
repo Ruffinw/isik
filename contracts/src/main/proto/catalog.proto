@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package kinopotok.catalog.v1;
+
+option java_multiple_files = true;
+option java_package = "by.bsuir.kinopotok.grpc.catalog";
+
+service CatalogApi {
+  rpc GetContent(GetContentRequest) returns (ContentMessage);
+  rpc ListContentCards(ListContentCardsRequest) returns (ContentListReply);
+  rpc ListContent(ListContentRequest) returns (ContentListReply);
+  rpc PublishContent(PublishContentRequest) returns (ContentMessage);
+  rpc RateContent(RateContentRequest) returns (ContentMessage);
+  rpc GetSummary(CatalogSummaryRequest) returns (CatalogSummaryReply);
+}
+
+message GetContentRequest { string content_id = 1; }
+message ListContentCardsRequest { repeated string content_ids = 1; }
+
+message ListContentRequest {
+  string category_slug = 1;
+  bool has_min_rating = 2;
+  double min_rating = 3;
+  bool has_year_from = 4;
+  int32 year_from = 5;
+  bool has_year_to = 6;
+  int32 year_to = 7;
+  string sort_field = 8;
+  string sort_direction = 9;
+  int32 limit = 10;
+  int32 offset = 11;
+}
+
+message PublishContentRequest { string content_id = 1; }
+
+message RateContentRequest {
+  string user_id = 1;
+  string content_id = 2;
+  int32 score = 3;
+}
+
+message CatalogSummaryRequest {
+  string category_slug = 1;
+  bool has_min_rating = 2;
+  double min_rating = 3;
+  bool has_year_from = 4;
+  int32 year_from = 5;
+  bool has_year_to = 6;
+  int32 year_to = 7;
+}
+
+message CategoryMessage {
+  string id = 1;
+  string name = 2;
+  string slug = 3;
+}
+
+message ContentMessage {
+  string id = 1;
+  string title = 2;
+  string type = 3;
+  string description = 4;
+  int32 year = 5;
+  int32 duration_min = 6;
+  string age_rating = 7;
+  string status = 8;
+  double avg_rating = 9;
+  int32 popularity = 10;
+  string published_at = 11;
+  repeated CategoryMessage categories = 12;
+}
+
+message ContentListReply { repeated ContentMessage items = 1; }
+
+message CatalogSummaryReply {
+  int32 published_count = 1;
+  double average_rating = 2;
+  int64 total_popularity = 3;
+}
