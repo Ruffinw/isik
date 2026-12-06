@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: kinopotok-subscription-service
+  main:
+    web-application-type: none
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 2s
+      timeout: 2s
+kinopotok:
+  database-name: subscription
+  grpc:
+    port: ${GRPC_PORT:9103}
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}
+    topic: kinopotok.domain-events
+  internal-secret: ${KINOPOTOK_INTERNAL_SECRET:}
+  services:
+    payment:
+      host: ${PAYMENT_HOST:localhost}
+      port: ${PAYMENT_PORT:9106}
+logging:
+  pattern:
+    level: "%5p [corr:%X{correlationId:-system}]"

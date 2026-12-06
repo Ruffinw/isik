@@ -10,9 +10,16 @@ public record DomainEvent(
         UUID userId,
         UUID aggregateId,
         Instant occurredAt,
+        String correlationId,
         Map<String, String> payload
 ) {
     public static DomainEvent of(String type, UUID userId, UUID aggregateId, Map<String, String> payload) {
-        return new DomainEvent(UUID.randomUUID(), type, userId, aggregateId, Instant.now(), Map.copyOf(payload));
+        return of(type, userId, aggregateId, "system", payload);
+    }
+
+    public static DomainEvent of(String type, UUID userId, UUID aggregateId,
+                                 String correlationId, Map<String, String> payload) {
+        return new DomainEvent(UUID.randomUUID(), type, userId, aggregateId, Instant.now(),
+                correlationId == null || correlationId.isBlank() ? "system" : correlationId, Map.copyOf(payload));
     }
 }

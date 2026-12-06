@@ -5,40 +5,48 @@ spring:
     path: /graphql
     graphiql:
       enabled: true
-  data:
-    redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      connect-timeout: 2s
-      timeout: 2s
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-    consumer:
-      group-id: kinopotok-notification-service
-
 server:
-  port: 8080
-
+  port: ${HTTP_PORT:8080}
 kinopotok:
-  redis:
-    enabled: false
+  internal-secret: ${KINOPOTOK_INTERNAL_SECRET:}
   kafka:
     enabled: false
-  kafka-topic: kinopotok.domain-events
   grpc:
-    port: 9090
-    timeout: 800ms
+    server:
+      enabled: false
+    timeout: 2s
     max-attempts: 3
     retry-backoff: 100ms
-  cache:
-    content-ttl: 5m
-  security:
-    jwt-secret: ${JWT_SECRET:kinopotok-laboratory-secret-key-2026-change-me}
-    session-ttl: 2h
-
+  services:
+    identity:
+      host: ${IDENTITY_HOST:localhost}
+      port: ${IDENTITY_PORT:9101}
+    catalog:
+      host: ${CATALOG_HOST:localhost}
+      port: ${CATALOG_PORT:9102}
+    subscription:
+      host: ${SUBSCRIPTION_HOST:localhost}
+      port: ${SUBSCRIPTION_PORT:9103}
+    playback:
+      host: ${PLAYBACK_HOST:localhost}
+      port: ${PLAYBACK_PORT:9104}
+    recommendation:
+      host: ${RECOMMENDATION_HOST:localhost}
+      port: ${RECOMMENDATION_PORT:9105}
+    payment:
+      host: ${PAYMENT_HOST:localhost}
+      port: ${PAYMENT_PORT:9106}
+    notification:
+      host: ${NOTIFICATION_HOST:localhost}
+      port: ${NOTIFICATION_PORT:9107}
+    analytics:
+      host: ${ANALYTICS_HOST:localhost}
+      port: ${ANALYTICS_PORT:9108}
+    auth:
+      host: ${AUTH_HOST:localhost}
+      port: ${AUTH_PORT:9109}
 logging:
   pattern:
     level: "%5p [corr:%X{correlationId:-system}]"
   level:
-    root: INFO
-    by.bsuir.kinopotok: DEBUG
+    by.bsuir.kinopotok: INFO

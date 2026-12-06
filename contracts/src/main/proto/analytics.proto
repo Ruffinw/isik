@@ -1,0 +1,17 @@
+syntax = "proto3";
+package kinopotok.analytics.v1;
+option java_multiple_files = true;
+option java_package = "by.bsuir.kinopotok.grpc.analytics";
+service AnalyticsApi { rpc GetDashboard(DashboardRequest) returns (DashboardReply); }
+message DashboardRequest { string from = 1; string to = 2; }
+message ContentStatReply {
+  string content_id = 1;
+  int64 views_count = 2;
+  double avg_rating = 3;
+  int32 ratings_count = 4;
+}
+message DashboardReply {
+  int64 views_count = 1; int32 unique_viewers = 2; int32 new_subs = 3;
+  int32 cancelled_subs = 4; string revenue = 5; double conversion_rate = 6;
+  repeated ContentStatReply top_content = 7;
+}

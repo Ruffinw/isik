@@ -1,0 +1,16 @@
+package by.bsuir.kinopotok;
+import by.bsuir.kinopotok.contracts.model.*;import by.bsuir.kinopotok.contracts.port.*;import org.junit.jupiter.api.*;import org.springframework.beans.factory.annotation.Autowired;import org.springframework.boot.test.autoconfigure.graphql.tester.AutoConfigureGraphQlTester;import org.springframework.boot.test.context.SpringBootTest;import org.springframework.boot.test.mock.mockito.MockBean;import org.springframework.graphql.test.tester.GraphQlTester;import org.springframework.security.test.context.support.WithMockUser;import java.time.*;import java.util.*;import static org.mockito.ArgumentMatchers.*;import static org.mockito.Mockito.*;
+@SpringBootTest(properties={"kinopotok.internal-secret=01234567890123456789012345678901","kinopotok.kafka.enabled=false","kinopotok.grpc.server.enabled=false"})@AutoConfigureGraphQlTester
+class GatewayContractTest{
+ static final UUID USER=UUID.fromString("00000000-0000-0000-0000-000000000001");static final UUID CONTENT=UUID.fromString("11111111-1111-1111-1111-111111111111");
+ @Autowired GraphQlTester graphQlTester;@MockBean AuthClient auth;@MockBean IdentityClient identity;@MockBean CatalogClient catalog;@MockBean SubscriptionClient subscriptions;@MockBean PlaybackClient playback;@MockBean RecommendationClient recommendations;@MockBean NotificationClient notifications;@MockBean PaymentClient payments;@MockBean AnalyticsClient analytics;
+ @BeforeEach void setup(){ContentView item=new ContentView(CONTENT,"Фильм","MOVIE","Описание",2026,100,"12+","PUBLISHED",10.0,1,LocalDateTime.now(),List.of(),LocalDateTime.now());when(catalog.getContent(CONTENT)).thenReturn(item);when(identity.getUser(USER)).thenReturn(new UserView(USER,"viewer@example.org","Viewer",LocalDate.of(2000,1,1),"ACTIVE",List.of("CLIENT"),"ru","HD",null,null));when(catalog.upsertContent(any(),any())).thenReturn(item);}
+ @Test@WithMockUser(username="00000000-0000-0000-0000-000000000001",roles="CLIENT")void queryUsesNetworkClientAbstraction(){graphQlTester.document("query { content(id:\"11111111-1111-1111-1111-111111111111\") { title avgRating } }").execute().path("content.title").entity(String.class).isEqualTo("Фильм");verify(catalog).getContent(CONTENT);}
+ @Test@WithMockUser(username="00000000-0000-0000-0000-000000000003",roles="EMPLOYEE")void employeeCanManageCatalog(){graphQlTester.document("""
+  mutation { upsertContent(input:{title:"Новый",type:"MOVIE",year:2026,durationMin:90,ageRating:"12+",categoryIds:[]},requestId:"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"){id} }
+  """).execute().errors().verify();verify(catalog).upsertContent(any(),eq(UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")));}
+ @Test@WithMockUser(username="00000000-0000-0000-0000-000000000001",roles="CLIENT")void logoutRevokesLaterMutationInSameDocument(){GraphQlTester.Response response=graphQlTester.document("""
+  mutation { first: logout second: rateContent(contentId:"11111111-1111-1111-1111-111111111111",score:9,requestId:"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"){id} }
+  """).execute();response.errors().satisfy(errors->Assertions.assertFalse(errors.isEmpty()));verify(catalog,never()).rateContent(any(),any(),anyInt(),any());}
+ @Test void anonymousRequestIsRejected(){graphQlTester.document("query { me { email } }").execute().errors().satisfy(errors->Assertions.assertFalse(errors.isEmpty()));}
+}

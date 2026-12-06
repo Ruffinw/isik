@@ -1,0 +1,33 @@
+syntax = "proto3";
+package kinopotok.identity.v1;
+option java_multiple_files = true;
+option java_package = "by.bsuir.kinopotok.grpc.identity";
+service IdentityApi {
+  rpc GetUser(UserRequest) returns (UserMessage);
+  rpc CreateUser(CreateUserRequest) returns (UserMessage);
+  rpc ListNotificationRecipients(RecipientsRequest) returns (UserListReply);
+  rpc ListUsers(ListUsersRequest) returns (UserListReply);
+  rpc AssignRole(AssignRoleRequest) returns (UserMessage);
+  rpc ChangeStatus(ChangeStatusRequest) returns (UserMessage);
+  rpc UpdateEmployeeProfile(UpdateEmployeeProfileRequest) returns (UserMessage);
+}
+message UserRequest { string user_id = 1; }
+message CreateUserRequest {
+  string user_id = 1; string email = 2; string display_name = 3;
+  string birth_date = 4; repeated string roles = 5; string request_id = 6;
+}
+message RecipientsRequest { string role = 1; }
+message ListUsersRequest {
+  string search = 1; string status = 2; string role = 3; int32 limit = 4; int32 offset = 5;
+}
+message AssignRoleRequest { string user_id = 1; string role = 2; bool enabled = 3; string request_id = 4; }
+message ChangeStatusRequest { string user_id = 1; string status = 2; string request_id = 3; }
+message UpdateEmployeeProfileRequest {
+  string user_id = 1; string position = 2; string department = 3; string request_id = 4;
+}
+message UserMessage {
+  string id = 1; string email = 2; string display_name = 3; string birth_date = 4;
+  string status = 5; repeated string roles = 6; string language = 7; string preferred_quality = 8;
+  string employee_position = 9; string employee_department = 10;
+}
+message UserListReply { repeated UserMessage items = 1; }

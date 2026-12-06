@@ -1,120 +1,23 @@
 package by.bsuir.kinopotok.catalog;
 
-import by.bsuir.kinopotok.contracts.BusinessRuleException;
-import by.bsuir.kinopotok.contracts.NotFoundException;
-import by.bsuir.kinopotok.contracts.model.CatalogSummaryView;
-import by.bsuir.kinopotok.contracts.model.CategoryView;
-import by.bsuir.kinopotok.contracts.model.ContentFilter;
-import by.bsuir.kinopotok.contracts.model.ContentSort;
-import by.bsuir.kinopotok.contracts.model.ContentView;
-import by.bsuir.kinopotok.grpc.catalog.CatalogApiGrpc;
-import by.bsuir.kinopotok.grpc.catalog.CatalogSummaryReply;
-import by.bsuir.kinopotok.grpc.catalog.CatalogSummaryRequest;
-import by.bsuir.kinopotok.grpc.catalog.CategoryMessage;
-import by.bsuir.kinopotok.grpc.catalog.ContentListReply;
-import by.bsuir.kinopotok.grpc.catalog.ContentMessage;
-import by.bsuir.kinopotok.grpc.catalog.GetContentRequest;
-import by.bsuir.kinopotok.grpc.catalog.ListContentCardsRequest;
-import by.bsuir.kinopotok.grpc.catalog.ListContentRequest;
-import by.bsuir.kinopotok.grpc.catalog.PublishContentRequest;
-import by.bsuir.kinopotok.grpc.catalog.RateContentRequest;
-import io.grpc.Status;
-import io.grpc.stub.StreamObserver;
-import org.springframework.stereotype.Service;
-
-import java.util.UUID;
+import by.bsuir.kinopotok.contracts.*;import by.bsuir.kinopotok.contracts.model.*;import by.bsuir.kinopotok.grpc.catalog.*;import by.bsuir.kinopotok.runtime.AuthorizationSupport;
+import io.grpc.Status;import io.grpc.stub.StreamObserver;import org.springframework.stereotype.Service;import java.util.*;
 
 @Service
 public class CatalogGrpcService extends CatalogApiGrpc.CatalogApiImplBase {
-    private final CatalogService catalogService;
-
-    public CatalogGrpcService(CatalogService catalogService) {
-        this.catalogService = catalogService;
-    }
-
-    @Override
-    public void getContent(GetContentRequest request, StreamObserver<ContentMessage> observer) {
-        execute(observer, () -> toMessage(catalogService.getContent(UUID.fromString(request.getContentId()))));
-    }
-
-    @Override
-    public void listContentCards(ListContentCardsRequest request, StreamObserver<ContentListReply> observer) {
-        execute(observer, () -> ContentListReply.newBuilder().addAllItems(request.getContentIdsList().stream()
-                .map(UUID::fromString).map(catalogService::getContent).map(this::toMessage).toList()).build());
-    }
-
-    @Override
-    public void listContent(ListContentRequest request, StreamObserver<ContentListReply> observer) {
-        execute(observer, () -> ContentListReply.newBuilder().addAllItems(catalogService.listContent(
-                filter(request), new ContentSort(request.getSortField(), request.getSortDirection()),
-                request.getLimit(), request.getOffset()).stream().map(this::toMessage).toList()).build());
-    }
-
-    @Override
-    public void publishContent(PublishContentRequest request, StreamObserver<ContentMessage> observer) {
-        execute(observer, () -> toMessage(catalogService.publishContent(UUID.fromString(request.getContentId()))));
-    }
-
-    @Override
-    public void rateContent(RateContentRequest request, StreamObserver<ContentMessage> observer) {
-        execute(observer, () -> toMessage(catalogService.rateContent(UUID.fromString(request.getUserId()),
-                UUID.fromString(request.getContentId()), request.getScore())));
-    }
-
-    @Override
-    public void getSummary(CatalogSummaryRequest request, StreamObserver<CatalogSummaryReply> observer) {
-        execute(observer, () -> {
-            CatalogSummaryView summary = catalogService.getSummary(new ContentFilter(
-                    blankToNull(request.getCategorySlug()),
-                    request.getHasMinRating() ? request.getMinRating() : null,
-                    request.getHasYearFrom() ? request.getYearFrom() : null,
-                    request.getHasYearTo() ? request.getYearTo() : null));
-            return CatalogSummaryReply.newBuilder().setPublishedCount(summary.publishedCount())
-                    .setAverageRating(summary.averageRating())
-                    .setTotalPopularity(summary.totalPopularity()).build();
-        });
-    }
-
-    private ContentFilter filter(ListContentRequest request) {
-        return new ContentFilter(blankToNull(request.getCategorySlug()),
-                request.getHasMinRating() ? request.getMinRating() : null,
-                request.getHasYearFrom() ? request.getYearFrom() : null,
-                request.getHasYearTo() ? request.getYearTo() : null);
-    }
-
-    private String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value;
-    }
-
-    private ContentMessage toMessage(ContentView content) {
-        ContentMessage.Builder builder = ContentMessage.newBuilder()
-                .setId(content.id().toString()).setTitle(content.title()).setType(content.type())
-                .setDescription(content.description() == null ? "" : content.description())
-                .setYear(content.year()).setDurationMin(content.durationMin()).setAgeRating(content.ageRating())
-                .setStatus(content.status()).setAvgRating(content.avgRating()).setPopularity(content.popularity())
-                .setPublishedAt(content.publishedAt() == null ? "" : content.publishedAt().toString());
-        for (CategoryView category : content.categories()) {
-            builder.addCategories(CategoryMessage.newBuilder().setId(category.id().toString())
-                    .setName(category.name()).setSlug(category.slug()).build());
-        }
-        return builder.build();
-    }
-
-    private <T> void execute(StreamObserver<T> observer, Operation<T> operation) {
-        try {
-            observer.onNext(operation.run());
-            observer.onCompleted();
-        } catch (NotFoundException exception) {
-            observer.onError(Status.NOT_FOUND.withDescription(exception.getMessage()).asRuntimeException());
-        } catch (BusinessRuleException | IllegalArgumentException exception) {
-            observer.onError(Status.INVALID_ARGUMENT.withDescription(exception.getMessage()).asRuntimeException());
-        } catch (RuntimeException exception) {
-            observer.onError(Status.INTERNAL.withDescription(exception.getMessage()).asRuntimeException());
-        }
-    }
-
-    @FunctionalInterface
-    private interface Operation<T> {
-        T run();
-    }
+ private final CatalogService service;public CatalogGrpcService(CatalogService service){this.service=service;}
+ @Override public void getContent(GetContentRequest r,StreamObserver<ContentMessage> o){run(o,()->{UUID id=UUID.fromString(r.getContentId());boolean staff=by.bsuir.kinopotok.runtime.RequestContext.current().hasRole("EMPLOYEE")||by.bsuir.kinopotok.runtime.RequestContext.current().hasRole("ADMIN");return map(staff?service.getAny(id):service.getContent(id));});}
+ @Override public void listContentCards(ListContentCardsRequest r,StreamObserver<ContentListReply> o){run(o,()->ContentListReply.newBuilder().addAllItems(r.getContentIdsList().stream().map(UUID::fromString).map(service::getContent).map(this::map).toList()).build());}
+ @Override public void listContent(ListContentRequest r,StreamObserver<ContentListReply> o){run(o,()->{ContentFilter f=new ContentFilter(blank(r.getCategorySlug()),r.getHasMinRating()?r.getMinRating():null,r.getHasYearFrom()?r.getYearFrom():null,r.getHasYearTo()?r.getYearTo():null,r.getHasAvailableOnly()?r.getAvailableOnly():true);return ContentListReply.newBuilder().addAllItems(service.list(f,new ContentSort(r.getSortField(),r.getSortDirection()),r.getLimit(),r.getOffset()).stream().map(this::map).toList()).build();});}
+ @Override public void publishContent(PublishContentRequest r,StreamObserver<ContentMessage> o){run(o,()->{AuthorizationSupport.requireAnyRole("EMPLOYEE","ADMIN");return map(service.publish(UUID.fromString(r.getContentId()),UUID.fromString(r.getRequestId())));});}
+ @Override public void rateContent(RateContentRequest r,StreamObserver<ContentMessage> o){run(o,()->{UUID user=UUID.fromString(r.getUserId());AuthorizationSupport.requireSubjectOrAdmin(user);return map(service.rate(user,UUID.fromString(r.getContentId()),r.getScore(),UUID.fromString(r.getRequestId())));});}
+ @Override public void upsertContent(UpsertContentRequest r,StreamObserver<ContentMessage> o){run(o,()->{AuthorizationSupport.requireAnyRole("EMPLOYEE","ADMIN");ContentInput i=r.getInput();return map(service.upsert(new ContentUpsert(i.getId().isBlank()?null:UUID.fromString(i.getId()),i.getTitle(),i.getType(),i.getDescription(),i.getYear(),i.getDurationMin(),i.getAgeRating(),blank(i.getStatus()),i.getCategoryIdsList().stream().map(UUID::fromString).toList()),UUID.fromString(r.getRequestId())));});}
+ @Override public void manageCategory(ManageCategoryRequest r,StreamObserver<CategoryMessage> o){run(o,()->{AuthorizationSupport.requireAnyRole("EMPLOYEE","ADMIN");return map(service.manageCategory(r.getId().isBlank()?null:UUID.fromString(r.getId()),r.getName(),r.getSlug(),r.getDelete(),UUID.fromString(r.getRequestId())));});}
+ @Override public void listCategories(Empty r,StreamObserver<CategoryListReply> o){run(o,()->CategoryListReply.newBuilder().addAllItems(service.categories().stream().map(this::map).toList()).build());}
+ @Override public void getSummary(CatalogSummaryRequest r,StreamObserver<CatalogSummaryReply> o){run(o,()->{CatalogSummaryView s=service.summary(new ContentFilter(blank(r.getCategorySlug()),r.getHasMinRating()?r.getMinRating():null,r.getHasYearFrom()?r.getYearFrom():null,r.getHasYearTo()?r.getYearTo():null,r.getHasAvailableOnly()?r.getAvailableOnly():true));return CatalogSummaryReply.newBuilder().setPublishedCount(s.publishedCount()).setAverageRating(s.averageRating()).setTotalPopularity(s.totalPopularity()).build();});}
+ private ContentMessage map(ContentView c){ContentMessage.Builder b=ContentMessage.newBuilder().setId(c.id().toString()).setTitle(c.title()).setType(c.type()).setDescription(c.description()==null?"":c.description()).setYear(c.year()).setDurationMin(c.durationMin()).setAgeRating(c.ageRating()).setStatus(c.status()).setAvgRating(c.avgRating()).setPopularity(c.popularity()).setPublishedAt(c.publishedAt()==null?"":c.publishedAt().toString()).setUpdatedAt(c.updatedAt().toString()).addAllCategories(c.categories().stream().map(this::map).toList());return b.build();}
+ private CategoryMessage map(CategoryView c){return CategoryMessage.newBuilder().setId(c.id().toString()).setName(c.name()).setSlug(c.slug()).build();}
+ private String blank(String s){return s==null||s.isBlank()?null:s;}
+ private <T>void run(StreamObserver<T>o,Op<T>x){try{o.onNext(x.run());o.onCompleted();}catch(NotFoundException e){o.onError(Status.NOT_FOUND.withDescription(e.getMessage()).asRuntimeException());}catch(BusinessRuleException|IllegalArgumentException e){o.onError(Status.INVALID_ARGUMENT.withDescription(e.getMessage()).asRuntimeException());}catch(io.grpc.StatusRuntimeException e){o.onError(e);}catch(RuntimeException e){o.onError(Status.INTERNAL.withDescription(e.getMessage()).asRuntimeException());}}
+ private interface Op<T>{T run();}
 }

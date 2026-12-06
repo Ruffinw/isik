@@ -1,7 +1,5 @@
 syntax = "proto3";
-
 package kinopotok.catalog.v1;
-
 option java_multiple_files = true;
 option java_package = "by.bsuir.kinopotok.grpc.catalog";
 
@@ -11,69 +9,41 @@ service CatalogApi {
   rpc ListContent(ListContentRequest) returns (ContentListReply);
   rpc PublishContent(PublishContentRequest) returns (ContentMessage);
   rpc RateContent(RateContentRequest) returns (ContentMessage);
+  rpc UpsertContent(UpsertContentRequest) returns (ContentMessage);
+  rpc ManageCategory(ManageCategoryRequest) returns (CategoryMessage);
+  rpc ListCategories(Empty) returns (CategoryListReply);
   rpc GetSummary(CatalogSummaryRequest) returns (CatalogSummaryReply);
 }
-
+message Empty {}
 message GetContentRequest { string content_id = 1; }
 message ListContentCardsRequest { repeated string content_ids = 1; }
-
 message ListContentRequest {
-  string category_slug = 1;
-  bool has_min_rating = 2;
-  double min_rating = 3;
-  bool has_year_from = 4;
-  int32 year_from = 5;
-  bool has_year_to = 6;
-  int32 year_to = 7;
-  string sort_field = 8;
-  string sort_direction = 9;
-  int32 limit = 10;
-  int32 offset = 11;
+  string category_slug = 1; bool has_min_rating = 2; double min_rating = 3;
+  bool has_year_from = 4; int32 year_from = 5; bool has_year_to = 6; int32 year_to = 7;
+  string sort_field = 8; string sort_direction = 9; int32 limit = 10; int32 offset = 11;
+  bool has_available_only = 12; bool available_only = 13;
 }
-
-message PublishContentRequest { string content_id = 1; }
-
-message RateContentRequest {
-  string user_id = 1;
-  string content_id = 2;
-  int32 score = 3;
+message PublishContentRequest { string content_id = 1; string request_id = 2; }
+message RateContentRequest { string user_id = 1; string content_id = 2; int32 score = 3; string request_id = 4; }
+message ContentInput {
+  string id = 1; string title = 2; string type = 3; string description = 4;
+  int32 year = 5; int32 duration_min = 6; string age_rating = 7; repeated string category_ids = 8;
+  string status = 9;
 }
-
+message UpsertContentRequest { ContentInput input = 1; string request_id = 2; }
+message ManageCategoryRequest { string id = 1; string name = 2; string slug = 3; bool delete = 4; string request_id = 5; }
 message CatalogSummaryRequest {
-  string category_slug = 1;
-  bool has_min_rating = 2;
-  double min_rating = 3;
-  bool has_year_from = 4;
-  int32 year_from = 5;
-  bool has_year_to = 6;
-  int32 year_to = 7;
+  string category_slug = 1; bool has_min_rating = 2; double min_rating = 3;
+  bool has_year_from = 4; int32 year_from = 5; bool has_year_to = 6; int32 year_to = 7;
+  bool has_available_only = 8; bool available_only = 9;
 }
-
-message CategoryMessage {
-  string id = 1;
-  string name = 2;
-  string slug = 3;
-}
-
+message CategoryMessage { string id = 1; string name = 2; string slug = 3; }
+message CategoryListReply { repeated CategoryMessage items = 1; }
 message ContentMessage {
-  string id = 1;
-  string title = 2;
-  string type = 3;
-  string description = 4;
-  int32 year = 5;
-  int32 duration_min = 6;
-  string age_rating = 7;
-  string status = 8;
-  double avg_rating = 9;
-  int32 popularity = 10;
-  string published_at = 11;
-  repeated CategoryMessage categories = 12;
+  string id = 1; string title = 2; string type = 3; string description = 4; int32 year = 5;
+  int32 duration_min = 6; string age_rating = 7; string status = 8; double avg_rating = 9;
+  int32 popularity = 10; string published_at = 11; repeated CategoryMessage categories = 12;
+  string updated_at = 13;
 }
-
 message ContentListReply { repeated ContentMessage items = 1; }
-
-message CatalogSummaryReply {
-  int32 published_count = 1;
-  double average_rating = 2;
-  int64 total_popularity = 3;
-}
+message CatalogSummaryReply { int32 published_count = 1; double average_rating = 2; int64 total_popularity = 3; }

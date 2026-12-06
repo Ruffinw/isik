@@ -9,6 +9,7 @@ public record AnalyticsDashboardView(
         int newSubs,
         int cancelledSubs,
         BigDecimal revenue,
+        double conversionRate,
         List<ContentStatView> topContent
 ) {
 }

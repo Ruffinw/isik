@@ -1,29 +1,174 @@
-### Вход зрителя. Скопируйте accessToken в переменную token ниже.
-POST http://localhost:8080/graphql
+@baseUrl = http://localhost:8080/graphql
+@token = paste-client-access-token-here
+@adminToken = paste-admin-access-token-here
+@clientId = paste-client-user-id-here
+@contentId = 11111111-1111-1111-1111-111111111111
+@viewingId = paste-viewing-id-here
+
+### Регистрация клиента
+POST {{baseUrl}}
 Content-Type: application/json
-X-Correlation-Id: idea-login-demo
+X-Correlation-Id: registration-demo
 
 {
-  "query": "mutation { login(input: {email: \"viewer@kinopotok.by\", password: \"viewer123\"}) { accessToken expiresAt user { email roles } } }"
+  "query": "mutation { register(input: {email: \"student@example.by\", displayName: \"Студент\", birthDate: \"2004-01-15\", password: \"student-password\", requestId: \"c5d44d2d-92a6-48e9-a915-938da72e2ed7\"}) { accessToken expiresAt user { id email roles } } }"
 }
 
-###
-@token = paste-access-token-here
-
-### Фильтрация, сортировка и агрегация
-POST http://localhost:8080/graphql
+### Вход
+POST {{baseUrl}}
 Content-Type: application/json
-Authorization: Bearer {{token}}
+X-Correlation-Id: login-demo
 
 {
-  "query": "query { contentList(filter: {categorySlug: \"science-fiction\", minRating: 8.5}, sort: {field: RATING, direction: DESC}) { id title avgRating } catalogSummary { publishedCount averageRating totalPopularity } }"
+  "query": "mutation { login(input: {email: \"student@example.by\", password: \"student-password\"}) { accessToken expiresAt user { id email roles } } }"
 }
 
-### Бизнес-операция просмотра
-POST http://localhost:8080/graphql
+### Текущий пользователь и тарифы
+POST {{baseUrl}}
 Content-Type: application/json
 Authorization: Bearer {{token}}
+X-Correlation-Id: profile-plans-demo
 
 {
-  "query": "mutation { recordViewing(input: {contentId: \"11111111-1111-1111-1111-111111111111\", progressSec: 3600, device: \"web\"}) { id progressSec completed device } }"
+  "query": "query { me { id email displayName status roles } plans { code price currency periodDays maxQuality active } }"
+}
+
+### Фильтрация, сортировка, пагинация и агрегация каталога
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: catalog-demo
+
+{
+  "query": "query { contentList(filter: {minRating: 6.0, availableOnly: true}, sort: {field: RATING, direction: DESC}, limit: 10, offset: 0) { id title status avgRating popularity categories { id name slug } } catalogSummary(filter: {availableOnly: true}) { publishedCount averageRating totalPopularity } }"
+}
+
+### Оформление подписки с оплатой
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: subscription-start-demo
+
+{
+  "query": "mutation { startSubscription(planCode: \"PREMIUM\", paymentMethod: \"CARD\", requestId: \"29db306f-9f4e-4e51-8083-2b9eea095c1b\") { id status planCode price currency endsAt paymentId } }"
+}
+
+### Продление подписки с новым платежом
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: subscription-renew-demo
+
+{
+  "query": "mutation { renewSubscription(paymentMethod: \"CARD\", requestId: \"7bd61240-6694-44b5-b43f-462f42a2fabb\") { id status planCode endsAt paymentId } }"
+}
+
+### Отмена автопродления; доступ остаётся до endsAt
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: subscription-cancel-demo
+
+{
+  "query": "mutation { cancelSubscription(requestId: \"cb810708-f4fd-4a84-b23b-6ef11f00861d\") { id status endsAt autoRenew } }"
+}
+
+### Платежи пользователя и проверка доступа к просмотру
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: payment-access-demo
+
+{
+  "query": "query { myPayments(limit: 20) { id subscriptionId amount currency status method paidAt } watchAccess(contentId: \"{{contentId}}\") { allowed reason entitlement { active maxQuality expiresAt subscriptionId } } }"
+}
+
+### Начало просмотра — скопируйте id в viewingId
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: viewing-start-demo
+
+{
+  "query": "mutation { startWatching(input: {contentId: \"{{contentId}}\", device: \"WEB\"}, requestId: \"ef7df1ae-789b-4b13-9678-e5710f969c61\") { id progressSec completed device startedAt } }"
+}
+
+### Обновление существующего просмотра; повторный вызов не создаёт новую запись
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: viewing-progress-demo
+
+{
+  "query": "mutation { updateProgress(input: {viewingId: \"{{viewingId}}\", progressSec: 7200}, requestId: \"37bcd09e-1b67-4a3e-80db-093b09876bb2\") { id progressSec completed } }"
+}
+
+### Оценка контента
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: rating-demo
+
+{
+  "query": "mutation { rateContent(contentId: \"{{contentId}}\", score: 9, requestId: \"269176a3-4747-4300-8d16-0b052d7ec1de\") { id avgRating popularity } }"
+}
+
+### Рекомендации, уведомления и аналитика из реальных операций
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: projections-demo
+
+{
+  "query": "query { recommendations(limit: 10) { content { id title } score reason } notificationSummary { total unread } myNotifications { id type title read createdAt } analyticsDashboard { viewsCount uniqueViewers newSubs cancelledSubs revenue conversionRate topContent { contentId viewsCount avgRating ratingsCount } } }"
+}
+
+### EMPLOYEE: создание или редактирование контента
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: employee-content-demo
+
+{
+  "query": "mutation { upsertContent(input: {title: \"Новая премьера\", type: \"MOVIE\", description: \"Описание\", year: 2026, durationMin: 110, ageRating: \"12+\", status: \"DRAFT\", categoryIds: []}, requestId: \"d70a379e-929b-41fd-a098-870f74e3a124\") { id title status updatedAt } }"
+}
+
+### EMPLOYEE: создание категории
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: employee-category-demo
+
+{
+  "query": "mutation { manageCategory(input: {name: \"Документальные\", slug: \"documentary\"}, requestId: \"e5af7275-1c11-4f4f-9c19-f182f69c1b1d\") { id name slug } }"
+}
+
+### ADMIN: назначение роли сотрудника и заполнение профиля
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Correlation-Id: admin-employee-demo
+
+{
+  "query": "mutation { assignRole(userId: \"{{clientId}}\", role: \"EMPLOYEE\", enabled: true, requestId: \"75846a9d-b711-4483-a25d-cdd771321643\") { id roles } updateEmployeeProfile(userId: \"{{clientId}}\", position: \"Редактор\", department: \"Контент\", requestId: \"b8cd7d26-220b-4807-9149-a341b60b72af\") { id roles employeeProfile { position department } } }"
+}
+
+### ADMIN: пользователи и управление подпиской клиента
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+X-Correlation-Id: admin-users-demo
+
+{
+  "query": "query { adminUsers(limit: 20) { id email status roles employeeProfile { position department } } adminSubscription(userId: \"{{clientId}}\") { id status planCode endsAt } }"
+}
+
+### Выход; сессия удаляется из Redis и SecurityContext очищается
+POST {{baseUrl}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+X-Correlation-Id: logout-demo
+
+{
+  "query": "mutation { logout }"
 }

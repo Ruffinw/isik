@@ -1,41 +1,32 @@
 syntax = "proto3";
-
 package kinopotok.subscription.v1;
-
 option java_multiple_files = true;
 option java_package = "by.bsuir.kinopotok.grpc.subscription";
 
 service SubscriptionApi {
   rpc GetCurrent(UserRequest) returns (SubscriptionReply);
   rpc CheckEntitlement(UserRequest) returns (EntitlementReply);
+  rpc ListPlans(Empty) returns (PlanListReply);
   rpc StartSubscription(StartSubscriptionRequest) returns (SubscriptionReply);
-  rpc CancelSubscription(UserRequest) returns (SubscriptionReply);
+  rpc RenewSubscription(RenewSubscriptionRequest) returns (SubscriptionReply);
+  rpc CancelSubscription(CancelSubscriptionRequest) returns (SubscriptionReply);
 }
-
+message Empty {}
 message UserRequest { string user_id = 1; }
-
 message StartSubscriptionRequest {
-  string user_id = 1;
-  string plan_code = 2;
-  bool auto_renew = 3;
+  string user_id = 1; string plan_code = 2; bool auto_renew = 3;
+  string payment_method = 4; string request_id = 5;
 }
-
+message RenewSubscriptionRequest { string user_id = 1; string payment_method = 2; string request_id = 3; }
+message CancelSubscriptionRequest { string user_id = 1; string request_id = 2; }
+message PlanReply {
+  string code = 1; string price = 2; string currency = 3;
+  int32 period_days = 4; string max_quality = 5; bool active = 6;
+}
+message PlanListReply { repeated PlanReply items = 1; }
 message SubscriptionReply {
-  bool exists = 1;
-  string id = 2;
-  string plan_code = 3;
-  string price = 4;
-  int32 period_days = 5;
-  string max_quality = 6;
-  string status = 7;
-  string starts_at = 8;
-  string ends_at = 9;
-  bool auto_renew = 10;
+  bool exists = 1; string id = 2; string plan_code = 3; string price = 4; string currency = 5;
+  int32 period_days = 6; string max_quality = 7; string status = 8; string starts_at = 9;
+  string ends_at = 10; bool auto_renew = 11; string payment_id = 12;
 }
-
-message EntitlementReply {
-  bool active = 1;
-  string max_quality = 2;
-  string expires_at = 3;
-  string subscription_id = 4;
-}
+message EntitlementReply { bool active = 1; string max_quality = 2; string expires_at = 3; string subscription_id = 4; }

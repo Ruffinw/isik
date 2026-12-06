@@ -1,80 +1,13 @@
 package by.bsuir.kinopotok.subscription;
-
-import by.bsuir.kinopotok.contracts.BusinessRuleException;
-import by.bsuir.kinopotok.contracts.NotFoundException;
-import by.bsuir.kinopotok.contracts.model.EntitlementView;
-import by.bsuir.kinopotok.contracts.model.SubscriptionView;
-import by.bsuir.kinopotok.grpc.subscription.EntitlementReply;
-import by.bsuir.kinopotok.grpc.subscription.StartSubscriptionRequest;
-import by.bsuir.kinopotok.grpc.subscription.SubscriptionApiGrpc;
-import by.bsuir.kinopotok.grpc.subscription.SubscriptionReply;
-import by.bsuir.kinopotok.grpc.subscription.UserRequest;
-import io.grpc.Status;
-import io.grpc.stub.StreamObserver;
-import org.springframework.stereotype.Service;
-
-import java.util.UUID;
-
-@Service
-public class SubscriptionGrpcService extends SubscriptionApiGrpc.SubscriptionApiImplBase {
-    private final SubscriptionService service;
-
-    public SubscriptionGrpcService(SubscriptionService service) {
-        this.service = service;
-    }
-
-    @Override
-    public void getCurrent(UserRequest request, StreamObserver<SubscriptionReply> observer) {
-        execute(observer, () -> toReply(service.getCurrent(UUID.fromString(request.getUserId()))));
-    }
-
-    @Override
-    public void checkEntitlement(UserRequest request, StreamObserver<EntitlementReply> observer) {
-        execute(observer, () -> {
-            EntitlementView entitlement = service.checkEntitlement(UUID.fromString(request.getUserId()));
-            EntitlementReply.Builder reply = EntitlementReply.newBuilder().setActive(entitlement.active());
-            if (entitlement.maxQuality() != null) reply.setMaxQuality(entitlement.maxQuality());
-            if (entitlement.expiresAt() != null) reply.setExpiresAt(entitlement.expiresAt().toString());
-            if (entitlement.subscriptionId() != null) reply.setSubscriptionId(entitlement.subscriptionId().toString());
-            return reply.build();
-        });
-    }
-
-    @Override
-    public void startSubscription(StartSubscriptionRequest request, StreamObserver<SubscriptionReply> observer) {
-        execute(observer, () -> toReply(service.start(UUID.fromString(request.getUserId()),
-                request.getPlanCode(), request.getAutoRenew())));
-    }
-
-    @Override
-    public void cancelSubscription(UserRequest request, StreamObserver<SubscriptionReply> observer) {
-        execute(observer, () -> toReply(service.cancel(UUID.fromString(request.getUserId()))));
-    }
-
-    private SubscriptionReply toReply(SubscriptionView subscription) {
-        if (subscription == null) return SubscriptionReply.newBuilder().setExists(false).build();
-        return SubscriptionReply.newBuilder().setExists(true).setId(subscription.id().toString())
-                .setPlanCode(subscription.planCode()).setPrice(subscription.price().toPlainString())
-                .setPeriodDays(subscription.periodDays()).setMaxQuality(subscription.maxQuality())
-                .setStatus(subscription.status()).setStartsAt(subscription.startsAt().toString())
-                .setEndsAt(subscription.endsAt().toString()).setAutoRenew(subscription.autoRenew()).build();
-    }
-
-    private <T> void execute(StreamObserver<T> observer, Operation<T> operation) {
-        try {
-            observer.onNext(operation.run());
-            observer.onCompleted();
-        } catch (NotFoundException exception) {
-            observer.onError(Status.NOT_FOUND.withDescription(exception.getMessage()).asRuntimeException());
-        } catch (BusinessRuleException | IllegalArgumentException exception) {
-            observer.onError(Status.INVALID_ARGUMENT.withDescription(exception.getMessage()).asRuntimeException());
-        } catch (RuntimeException exception) {
-            observer.onError(Status.INTERNAL.withDescription(exception.getMessage()).asRuntimeException());
-        }
-    }
-
-    @FunctionalInterface
-    private interface Operation<T> {
-        T run();
-    }
+import by.bsuir.kinopotok.contracts.*;import by.bsuir.kinopotok.contracts.model.*;import by.bsuir.kinopotok.grpc.subscription.*;import by.bsuir.kinopotok.runtime.AuthorizationSupport;import io.grpc.Status;import io.grpc.stub.StreamObserver;import org.springframework.stereotype.Service;import java.util.UUID;
+@Service public class SubscriptionGrpcService extends SubscriptionApiGrpc.SubscriptionApiImplBase{
+ private final SubscriptionService service;public SubscriptionGrpcService(SubscriptionService service){this.service=service;}
+ @Override public void getCurrent(UserRequest r,StreamObserver<SubscriptionReply>o){run(o,()->{UUID u=UUID.fromString(r.getUserId());AuthorizationSupport.requireSubjectOrAdmin(u);return map(service.current(u));});}
+ @Override public void checkEntitlement(UserRequest r,StreamObserver<EntitlementReply>o){run(o,()->{UUID u=UUID.fromString(r.getUserId());AuthorizationSupport.requireSubjectOrAdmin(u);EntitlementView e=service.entitlement(u);EntitlementReply.Builder b=EntitlementReply.newBuilder().setActive(e.active());if(e.maxQuality()!=null)b.setMaxQuality(e.maxQuality());if(e.expiresAt()!=null)b.setExpiresAt(e.expiresAt().toString());if(e.subscriptionId()!=null)b.setSubscriptionId(e.subscriptionId().toString());return b.build();});}
+ @Override public void listPlans(Empty r,StreamObserver<PlanListReply>o){run(o,()->PlanListReply.newBuilder().addAllItems(service.plans().stream().map(p->PlanReply.newBuilder().setCode(p.code()).setPrice(p.price().toPlainString()).setCurrency(p.currency()).setPeriodDays(p.periodDays()).setMaxQuality(p.maxQuality()).setActive(p.active()).build()).toList()).build());}
+ @Override public void startSubscription(StartSubscriptionRequest r,StreamObserver<SubscriptionReply>o){run(o,()->{UUID u=UUID.fromString(r.getUserId());AuthorizationSupport.requireSubjectOrAdmin(u);return map(service.start(UUID.fromString(r.getRequestId()),u,r.getPlanCode(),r.getAutoRenew(),r.getPaymentMethod()));});}
+ @Override public void renewSubscription(RenewSubscriptionRequest r,StreamObserver<SubscriptionReply>o){run(o,()->{UUID u=UUID.fromString(r.getUserId());AuthorizationSupport.requireSubjectOrAdmin(u);return map(service.renew(UUID.fromString(r.getRequestId()),u,r.getPaymentMethod()));});}
+ @Override public void cancelSubscription(CancelSubscriptionRequest r,StreamObserver<SubscriptionReply>o){run(o,()->{UUID u=UUID.fromString(r.getUserId());AuthorizationSupport.requireSubjectOrAdmin(u);return map(service.cancel(UUID.fromString(r.getRequestId()),u));});}
+ private SubscriptionReply map(SubscriptionView s){if(s==null)return SubscriptionReply.newBuilder().setExists(false).build();SubscriptionReply.Builder b=SubscriptionReply.newBuilder().setExists(true).setId(s.id().toString()).setPlanCode(s.planCode()).setPrice(s.price().toPlainString()).setCurrency(s.currency()).setPeriodDays(s.periodDays()).setMaxQuality(s.maxQuality()).setStatus(s.status()).setStartsAt(s.startsAt().toString()).setEndsAt(s.endsAt().toString()).setAutoRenew(s.autoRenew());if(s.paymentId()!=null)b.setPaymentId(s.paymentId().toString());return b.build();}
+ private<T>void run(StreamObserver<T>o,Op<T>x){try{o.onNext(x.run());o.onCompleted();}catch(NotFoundException e){o.onError(Status.NOT_FOUND.withDescription(e.getMessage()).asRuntimeException());}catch(BusinessRuleException|IllegalArgumentException e){o.onError(Status.INVALID_ARGUMENT.withDescription(e.getMessage()).asRuntimeException());}catch(io.grpc.StatusRuntimeException e){o.onError(e);}catch(RuntimeException e){o.onError(Status.INTERNAL.withDescription(e.getMessage()).asRuntimeException());}}private interface Op<T>{T run();}
 }

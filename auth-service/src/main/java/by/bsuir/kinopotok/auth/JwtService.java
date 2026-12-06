@@ -18,8 +18,11 @@ public class JwtService {
     private final SecretKey key;
     private final Duration ttl;
 
-    public JwtService(@Value("${kinopotok.security.jwt-secret:kinopotok-laboratory-secret-key-2026-change-me}") String secret,
+    public JwtService(@Value("${JWT_SECRET:${kinopotok.security.jwt-secret:}}") String secret,
                       @Value("${kinopotok.security.session-ttl:PT2H}") Duration ttl) {
+        if (secret == null || secret.length() < 32) {
+            throw new IllegalStateException("JWT_SECRET должен содержать не менее 32 символов");
+        }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.ttl = ttl;
     }

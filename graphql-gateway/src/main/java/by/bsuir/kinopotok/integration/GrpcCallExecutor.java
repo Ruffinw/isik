@@ -32,7 +32,20 @@ public class GrpcCallExecutor {
         return timeout.toMillis();
     }
 
-    public <T> T execute(String operation, Supplier<T> call) {
+    public <T> T read(String operation, Supplier<T> call) {
+        return retry(operation, call);
+    }
+
+    public <T> T idempotentMutation(String operation, java.util.UUID requestId, Supplier<T> call) {
+        if (requestId == null) throw new IllegalArgumentException("Для повторяемой Mutation обязателен requestId");
+        return retry(operation + " requestId=" + requestId, call);
+    }
+
+    public <T> T mutation(String operation, Supplier<T> call) {
+        return call.get();
+    }
+
+    private <T> T retry(String operation, Supplier<T> call) {
         StatusRuntimeException last = null;
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             try {

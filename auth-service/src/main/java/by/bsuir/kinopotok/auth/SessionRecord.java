@@ -1,26 +1,8 @@
 package by.bsuir.kinopotok.auth;
-
-import java.time.Instant;
-import java.util.Arrays;
-import java.util.List;
-import java.util.UUID;
-
-public record SessionRecord(
-        String sessionId,
-        UUID userId,
-        String email,
-        String displayName,
-        List<String> roles,
-        Instant expiresAt
-) {
-    public String encode() {
-        return String.join("|", sessionId, userId.toString(), email,
-                displayName.replace("|", " "), String.join(",", roles), expiresAt.toString());
-    }
-
-    public static SessionRecord decode(String value) {
-        String[] parts = value.split("\\|", -1);
-        return new SessionRecord(parts[0], UUID.fromString(parts[1]), parts[2], parts[3],
-                parts[4].isBlank() ? List.of() : Arrays.asList(parts[4].split(",")), Instant.parse(parts[5]));
-    }
+import com.fasterxml.jackson.databind.ObjectMapper;import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;import java.time.Instant;import java.util.*;
+public record SessionRecord(String sessionId,UUID userId,String email,String displayName,List<String> roles,Instant expiresAt){
+ private static final ObjectMapper JSON=new ObjectMapper().registerModule(new JavaTimeModule());
+ public SessionRecord{if(sessionId==null||sessionId.isBlank()||userId==null||email==null||!email.contains("@")||expiresAt==null)throw new IllegalArgumentException("Некорректная сессия");roles=List.copyOf(roles);if(roles.stream().anyMatch(r->!Set.of("CLIENT","EMPLOYEE","ADMIN").contains(r)))throw new IllegalArgumentException("Некорректная роль в сессии");}
+ public String encode(){try{return JSON.writeValueAsString(this);}catch(Exception e){throw new IllegalStateException("Не удалось сериализовать сессию",e);}}
+ public static SessionRecord decode(String value){try{SessionRecord record=JSON.readValue(value,SessionRecord.class);if(record.expiresAt().isBefore(Instant.now()))throw new IllegalArgumentException("Сессия истекла");return record;}catch(Exception e){throw new IllegalArgumentException("Повреждённая Redis-сессия",e);}}
 }

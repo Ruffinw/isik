@@ -1,0 +1,17 @@
+syntax = "proto3";
+package kinopotok.auth.v1;
+option java_multiple_files = true;
+option java_package = "by.bsuir.kinopotok.grpc.auth";
+service AuthApi {
+  rpc Register(RegisterRequest) returns (AuthReply);
+  rpc Login(LoginRequest) returns (AuthReply);
+  rpc Validate(ValidateRequest) returns (PrincipalReply);
+  rpc Logout(LogoutRequest) returns (OperationReply);
+}
+message RegisterRequest { string email = 1; string display_name = 2; string birth_date = 3; string password = 4; string request_id = 5; }
+message LoginRequest { string email = 1; string password = 2; }
+message ValidateRequest { string token = 1; }
+message LogoutRequest { string session_id = 1; }
+message PrincipalReply { string user_id = 1; string email = 2; string display_name = 3; repeated string roles = 4; string session_id = 5; }
+message AuthReply { string access_token = 1; string expires_at = 2; PrincipalReply user = 3; }
+message OperationReply { bool success = 1; }

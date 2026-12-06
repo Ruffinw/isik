@@ -16,6 +16,7 @@ public record ContentView(
         double avgRating,
         int popularity,
         LocalDateTime publishedAt,
-        List<CategoryView> categories
+        List<CategoryView> categories,
+        LocalDateTime updatedAt
 ) {
 }

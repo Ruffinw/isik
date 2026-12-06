@@ -1,0 +1,2 @@
+package by.bsuir.kinopotok.auth;import org.junit.jupiter.api.Test;import java.time.Instant;import java.util.*;import static org.assertj.core.api.Assertions.*;
+class SessionRecordTest{@Test void jsonSerializationDoesNotAllowRoleInjection(){SessionRecord source=new SessionRecord("session",UUID.randomUUID(),"attacker|ADMIN@example.org","Name|ADMIN",List.of("CLIENT"),Instant.now().plusSeconds(60));SessionRecord decoded=SessionRecord.decode(source.encode());assertThat(decoded.email()).isEqualTo(source.email());assertThat(decoded.roles()).containsExactly("CLIENT");}}

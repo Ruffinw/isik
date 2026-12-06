@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: kinopotok-playback-service
+  main:
+    web-application-type: none
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 2s
+      timeout: 2s
+kinopotok:
+  database-name: playback
+  grpc:
+    port: ${GRPC_PORT:9104}
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}
+    topic: kinopotok.domain-events
+  internal-secret: ${KINOPOTOK_INTERNAL_SECRET:}
+  services:
+    catalog:
+      host: ${CATALOG_HOST:localhost}
+      port: ${CATALOG_PORT:9102}
+    subscription:
+      host: ${SUBSCRIPTION_HOST:localhost}
+      port: ${SUBSCRIPTION_PORT:9103}
+logging:
+  pattern:
+    level: "%5p [corr:%X{correlationId:-system}]"

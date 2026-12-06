@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: kinopotok-auth-service
+  main:
+    web-application-type: none
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 2s
+      timeout: 2s
+kinopotok:
+  database-name: auth
+  grpc:
+    port: ${GRPC_PORT:9109}
+  kafka:
+    enabled: ${KAFKA_ENABLED:true}
+    topic: kinopotok.domain-events
+  internal-secret: ${KINOPOTOK_INTERNAL_SECRET:}
+  redis:
+    enabled: ${REDIS_ENABLED:true}
+  security:
+    jwt-secret: ${JWT_SECRET:}
+    session-ttl: 2h
+  services:
+    identity:
+      host: ${IDENTITY_HOST:localhost}
+      port: ${IDENTITY_PORT:9101}
+logging:
+  pattern:
+    level: "%5p [corr:%X{correlationId:-system}]"

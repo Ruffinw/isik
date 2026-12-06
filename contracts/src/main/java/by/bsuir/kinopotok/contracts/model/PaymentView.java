@@ -6,6 +6,7 @@ import java.util.UUID;
 
 public record PaymentView(
         UUID id,
+        UUID userId,
         UUID subscriptionId,
         BigDecimal amount,
         String currency,

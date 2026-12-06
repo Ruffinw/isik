@@ -9,11 +9,12 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
 
-    <name>Kinopotok Laboratory Works 3-7</name>
-    <description>GraphQL business operations, security, gRPC, Kafka and resilience</description>
+    <name>Kinopotok Distributed Platform</name>
+    <description>Independent GraphQL, authentication and domain services connected through gRPC, Kafka and Redis</description>
 
     <modules>
         <module>contracts</module>
+        <module>service-runtime</module>
         <module>identity-service</module>
         <module>catalog-service</module>
         <module>subscription-service</module>
@@ -29,11 +30,13 @@
     <properties>
         <java.version>17</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
+        <maven.compiler.parameters>true</maven.compiler.parameters>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring-boot.version>3.3.5</spring-boot.version>
         <grpc.version>1.68.1</grpc.version>
         <protobuf.version>3.25.5</protobuf.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <jackson.version>2.17.2</jackson.version>
     </properties>
 
     <dependencyManagement>
@@ -64,6 +67,7 @@
                     <version>3.13.0</version>
                     <configuration>
                         <release>${java.version}</release>
+                        <parameters>true</parameters>
                     </configuration>
                 </plugin>
                 <plugin>

@@ -1,0 +1,34 @@
+syntax = "proto3";
+package kinopotok.playback.v1;
+option java_multiple_files = true;
+option java_package = "by.bsuir.kinopotok.grpc.playback";
+import "catalog.proto";
+import "subscription.proto";
+service PlaybackApi {
+  rpc GetHistory(HistoryRequest) returns (ViewingListReply);
+  rpc CheckWatchAccess(WatchAccessRequest) returns (WatchAccessReply);
+  rpc StartWatching(StartWatchingRequest) returns (ViewingReply);
+  rpc UpdateProgress(UpdateProgressRequest) returns (ViewingReply);
+  rpc RecordProgress(RecordProgressRequest) returns (ViewingReply);
+}
+message HistoryRequest { string user_id = 1; int32 limit = 2; }
+message WatchAccessRequest { string user_id = 1; string content_id = 2; }
+message RecordProgressRequest {
+  string user_id = 1; string content_id = 2; int32 progress_sec = 3;
+  string device = 4; string request_id = 5;
+}
+message StartWatchingRequest {
+  string user_id = 1; string content_id = 2; string device = 3; string request_id = 4;
+}
+message UpdateProgressRequest {
+  string user_id = 1; string viewing_id = 2; int32 progress_sec = 3; string request_id = 4;
+}
+message ViewingReply {
+  string id = 1; kinopotok.catalog.v1.ContentMessage content = 2; int32 progress_sec = 3;
+  bool completed = 4; string device = 5; string started_at = 6;
+}
+message ViewingListReply { repeated ViewingReply items = 1; }
+message WatchAccessReply {
+  bool allowed = 1; string reason = 2; kinopotok.catalog.v1.ContentMessage content = 3;
+  kinopotok.subscription.v1.EntitlementReply entitlement = 4;
+}

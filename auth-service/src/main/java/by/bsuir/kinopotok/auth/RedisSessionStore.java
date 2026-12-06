@@ -8,7 +8,7 @@ import java.time.Duration;
 import java.util.Optional;
 
 @Component
-@ConditionalOnProperty(name = "kinopotok.redis.enabled", havingValue = "true")
+@ConditionalOnProperty(name = "kinopotok.redis.enabled", havingValue = "true", matchIfMissing = true)
 public class RedisSessionStore implements SessionStore {
     private static final String PREFIX = "kinopotok:session:";
     private final StringRedisTemplate redis;

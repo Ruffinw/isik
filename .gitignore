@@ -4,3 +4,10 @@ target/
 **/target/
 .DS_Store
 *.log
+.env
+data/
+reports/rendered*/
+reports/source/__pycache__/
+reports/assets/lab1.*
+reports/assets/lab2.*
+tmp/

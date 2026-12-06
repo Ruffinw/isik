@@ -1,182 +1,71 @@
 type Query {
-    me: User!
-    content(id: ID!): Content
-    contentList(
-        filter: ContentFilterInput,
-        sort: ContentSortInput,
-        limit: Int = 20,
-        offset: Int = 0
-    ): [Content!]!
-    catalogSummary(filter: ContentFilterInput): CatalogSummary!
-    mySubscription: Subscription
-    myViewingHistory(limit: Int = 20): [Viewing!]!
-    recommendations(limit: Int = 10): [RecommendationItem!]!
-    myNotifications(unreadOnly: Boolean = false): [Notification!]!
-    notificationSummary: NotificationSummary!
-    analyticsDashboard(from: String, to: String): AnalyticsDashboard!
-    watchAccess(contentId: ID!): WatchAccess!
+  me: User!
+  content(id: ID!): Content
+  contentList(filter: ContentFilterInput, sort: ContentSortInput, limit: Int = 20, offset: Int = 0): [Content!]!
+  catalogSummary(filter: ContentFilterInput): CatalogSummary!
+  categories: [Category!]!
+  plans: [Plan!]!
+  mySubscription: Subscription
+  adminSubscription(userId: ID!): Subscription
+  payment(id: ID!): Payment
+  myPayments(limit: Int = 20): [Payment!]!
+  adminUsers(search: String, status: String, role: String, limit: Int = 20, offset: Int = 0): [User!]!
+  myViewingHistory(limit: Int = 20): [Viewing!]!
+  recommendations(limit: Int = 10): [RecommendationItem!]!
+  myNotifications(unreadOnly: Boolean = false): [Notification!]!
+  notificationSummary: NotificationSummary!
+  analyticsDashboard(from: String, to: String): AnalyticsDashboard!
+  watchAccess(contentId: ID!): WatchAccess!
 }
-
 type Mutation {
-    register(input: RegisterInput!): AuthPayload!
-    login(input: LoginInput!): AuthPayload!
-    logout: Boolean!
-    publishContent(id: ID!): Content!
-    rateContent(contentId: ID!, score: Int!): Content!
-    startSubscription(planCode: String!, autoRenew: Boolean = true): Subscription!
-    cancelSubscription: Subscription!
-    recordViewing(input: ViewingProgressInput!): Viewing!
-    markNotificationRead(id: ID!): Notification!
+  register(input: RegisterInput!): AuthPayload!
+  login(input: LoginInput!): AuthPayload!
+  logout: Boolean!
+  publishContent(id: ID!, requestId: ID!): Content!
+  upsertContent(input: ContentUpsertInput!, requestId: ID!): Content!
+  manageCategory(input: CategoryInput!, requestId: ID!): Category!
+  rateContent(contentId: ID!, score: Int!, requestId: ID!): Content!
+  startSubscription(planCode: String!, autoRenew: Boolean = true, paymentMethod: String = "CARD", requestId: ID!): Subscription!
+  renewSubscription(paymentMethod: String = "CARD", requestId: ID!): Subscription!
+  cancelSubscription(requestId: ID!): Subscription!
+  adminCancelSubscription(userId: ID!, requestId: ID!): Subscription!
+  adminStartSubscription(userId: ID!, planCode: String!, autoRenew: Boolean = true, paymentMethod: String = "CARD", requestId: ID!): Subscription!
+  adminRenewSubscription(userId: ID!, paymentMethod: String = "CARD", requestId: ID!): Subscription!
+  startWatching(input: StartWatchingInput!, requestId: ID!): Viewing!
+  updateProgress(input: UpdateProgressInput!, requestId: ID!): Viewing!
+  recordViewing(input: ViewingProgressInput!, requestId: ID!): Viewing!
+  markNotificationRead(id: ID!, requestId: ID!): Notification!
+  assignRole(userId: ID!, role: String!, enabled: Boolean!, requestId: ID!): User!
+  changeUserStatus(userId: ID!, status: String!, requestId: ID!): User!
+  updateEmployeeProfile(userId: ID!, position: String!, department: String!, requestId: ID!): User!
 }
-
-input RegisterInput {
-    email: String!
-    displayName: String!
-    password: String!
-}
-
-input LoginInput {
-    email: String!
-    password: String!
-}
-
-input ViewingProgressInput {
-    contentId: ID!
-    progressSec: Int!
-    device: String
-}
-
-input ContentFilterInput {
-    categorySlug: String
-    minRating: Float
-    yearFrom: Int
-    yearTo: Int
-}
-
-input ContentSortInput {
-    field: ContentSortField = POPULARITY
-    direction: SortDirection = DESC
-}
-
+input RegisterInput { email: String!, displayName: String!, birthDate: String!, password: String!, requestId: ID! }
+input LoginInput { email: String!, password: String! }
+input ViewingProgressInput { contentId: ID!, progressSec: Int!, device: String }
+input StartWatchingInput { contentId: ID!, device: String }
+input UpdateProgressInput { viewingId: ID!, progressSec: Int! }
+input ContentUpsertInput { id: ID, title: String!, type: String!, description: String, year: Int!, durationMin: Int!, ageRating: String!, status: String, categoryIds: [ID!]! }
+input CategoryInput { id: ID, name: String, slug: String, delete: Boolean = false }
+input ContentFilterInput { categorySlug: String, minRating: Float, yearFrom: Int, yearTo: Int, availableOnly: Boolean = true }
+input ContentSortInput { field: ContentSortField = POPULARITY, direction: SortDirection = DESC }
 enum ContentSortField { POPULARITY RATING PUBLISHED_AT }
 enum SortDirection { ASC DESC }
-
-type User {
-    id: ID!
-    email: String!
-    displayName: String!
-    status: String!
-    roles: [String!]!
-    language: String
-    preferredQuality: String
-}
-
-type Category {
-    id: ID!
-    name: String!
-    slug: String!
-}
-
-type Content {
-    id: ID!
-    title: String!
-    type: String!
-    description: String
-    year: Int!
-    durationMin: Int!
-    ageRating: String!
-    status: String!
-    avgRating: Float!
-    popularity: Int!
-    publishedAt: String
-    categories: [Category!]!
-}
-
-type CatalogSummary {
-    publishedCount: Int!
-    averageRating: Float!
-    totalPopularity: Int!
-}
-
-type Subscription {
-    id: ID!
-    planCode: String!
-    price: Float!
-    periodDays: Int!
-    maxQuality: String!
-    status: String!
-    startsAt: String!
-    endsAt: String!
-    autoRenew: Boolean!
-}
-
-type Viewing {
-    id: ID!
-    content: Content!
-    progressSec: Int!
-    completed: Boolean!
-    device: String!
-    startedAt: String!
-}
-
-type RecommendationItem {
-    content: Content!
-    score: Float!
-    reason: String!
-}
-
-type Notification {
-    id: ID!
-    type: String!
-    title: String!
-    body: String!
-    read: Boolean!
-    createdAt: String!
-}
-
-type NotificationSummary {
-    total: Int!
-    unread: Int!
-}
-
-type WatchAccess {
-    allowed: Boolean!
-    reason: String!
-    content: Content!
-    entitlement: Entitlement!
-}
-
-type Entitlement {
-    active: Boolean!
-    maxQuality: String
-    expiresAt: String
-    subscriptionId: ID
-}
-
-type AuthPayload {
-    accessToken: String!
-    expiresAt: String!
-    user: AuthUser!
-}
-
-type AuthUser {
-    id: ID!
-    email: String!
-    displayName: String!
-    roles: [String!]!
-}
-
-type AnalyticsDashboard {
-    viewsCount: Int!
-    uniqueViewers: Int!
-    newSubs: Int!
-    cancelledSubs: Int!
-    revenue: Float!
-    topContent: [ContentStat!]!
-}
-
-type ContentStat {
-    contentId: ID!
-    viewsCount: Int!
-    avgRating: Float!
-}
+type User { id: ID!, email: String!, displayName: String!, birthDate: String, status: String!, roles: [String!]!, language: String, preferredQuality: String, clientProfile: ClientProfile, employeeProfile: EmployeeProfile }
+type ClientProfile { language: String, preferredQuality: String }
+type EmployeeProfile { position: String, department: String }
+type Category { id: ID!, name: String!, slug: String! }
+type Content { id: ID!, title: String!, type: String!, description: String, year: Int!, durationMin: Int!, ageRating: String!, status: String!, avgRating: Float!, popularity: Int!, publishedAt: String, updatedAt: String!, categories: [Category!]! }
+type CatalogSummary { publishedCount: Int!, averageRating: Float!, totalPopularity: Int! }
+type Plan { code: String!, price: Float!, currency: String!, periodDays: Int!, maxQuality: String!, active: Boolean! }
+type Subscription { id: ID!, planCode: String!, price: Float!, currency: String!, periodDays: Int!, maxQuality: String!, status: String!, startsAt: String!, endsAt: String!, autoRenew: Boolean!, paymentId: ID }
+type Payment { id: ID!, userId: ID!, subscriptionId: ID!, amount: Float!, currency: String!, status: String!, method: String!, paidAt: String }
+type Viewing { id: ID!, content: Content!, progressSec: Int!, completed: Boolean!, device: String!, startedAt: String! }
+type RecommendationItem { content: Content!, score: Float!, reason: String! }
+type Notification { id: ID!, type: String!, title: String!, body: String!, read: Boolean!, createdAt: String! }
+type NotificationSummary { total: Int!, unread: Int! }
+type WatchAccess { allowed: Boolean!, reason: String!, content: Content!, entitlement: Entitlement! }
+type Entitlement { active: Boolean!, maxQuality: String, expiresAt: String, subscriptionId: ID }
+type AuthPayload { accessToken: String!, expiresAt: String!, user: AuthUser! }
+type AuthUser { id: ID!, email: String!, displayName: String!, roles: [String!]! }
+type AnalyticsDashboard { viewsCount: Int!, uniqueViewers: Int!, newSubs: Int!, cancelledSubs: Int!, revenue: Float!, conversionRate: Float!, topContent: [ContentStat!]! }
+type ContentStat { contentId: ID!, viewsCount: Int!, avgRating: Float!, ratingsCount: Int! }

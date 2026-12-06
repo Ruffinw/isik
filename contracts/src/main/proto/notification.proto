@@ -1,0 +1,15 @@
+syntax = "proto3";
+package kinopotok.notification.v1;
+option java_multiple_files = true;
+option java_package = "by.bsuir.kinopotok.grpc.notification";
+service NotificationApi {
+  rpc GetNotifications(NotificationRequest) returns (NotificationListReply);
+  rpc GetSummary(UserRequest) returns (NotificationSummaryReply);
+  rpc MarkRead(MarkReadRequest) returns (NotificationReply);
+}
+message UserRequest { string user_id = 1; }
+message NotificationRequest { string user_id = 1; bool unread_only = 2; }
+message MarkReadRequest { string user_id = 1; string notification_id = 2; string request_id = 3; }
+message NotificationReply { string id = 1; string type = 2; string title = 3; string body = 4; bool read = 5; string created_at = 6; }
+message NotificationListReply { repeated NotificationReply items = 1; }
+message NotificationSummaryReply { int32 total = 1; int32 unread = 2; }

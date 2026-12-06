@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
-@ConditionalOnProperty(name = "kinopotok.redis.enabled", havingValue = "false", matchIfMissing = true)
+@ConditionalOnProperty(name = "kinopotok.redis.enabled", havingValue = "false")
 public class InMemorySessionStore implements SessionStore {
     private final ConcurrentHashMap<String, SessionRecord> sessions = new ConcurrentHashMap<>();
 

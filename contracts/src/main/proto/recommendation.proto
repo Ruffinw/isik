@@ -1,0 +1,8 @@
+syntax = "proto3";
+package kinopotok.recommendation.v1;
+option java_multiple_files = true;
+option java_package = "by.bsuir.kinopotok.grpc.recommendation";
+service RecommendationApi { rpc GetRecommendations(RecommendationRequest) returns (RecommendationListReply); }
+message RecommendationRequest { string user_id = 1; int32 limit = 2; }
+message RecommendationItem { string content_id = 1; double score = 2; string reason = 3; }
+message RecommendationListReply { repeated RecommendationItem items = 1; }

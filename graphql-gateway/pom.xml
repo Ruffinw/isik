@@ -12,15 +12,7 @@
 
     <dependencies>
         <dependency><groupId>by.bsuir</groupId><artifactId>contracts</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>by.bsuir</groupId><artifactId>identity-service</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>by.bsuir</groupId><artifactId>catalog-service</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>by.bsuir</groupId><artifactId>subscription-service</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>by.bsuir</groupId><artifactId>playback-service</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>by.bsuir</groupId><artifactId>recommendation-service</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>by.bsuir</groupId><artifactId>payment-service</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>by.bsuir</groupId><artifactId>notification-service</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>by.bsuir</groupId><artifactId>analytics-service</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>by.bsuir</groupId><artifactId>auth-service</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>by.bsuir</groupId><artifactId>service-runtime</artifactId><version>${project.version}</version></dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -35,21 +27,8 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
         <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-redis</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.kafka</groupId>
-            <artifactId>spring-kafka</artifactId>
-        </dependency>
-        <dependency>
             <groupId>io.grpc</groupId>
             <artifactId>grpc-netty-shaded</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
-            <scope>runtime</scope>
         </dependency>
 
         <dependency>

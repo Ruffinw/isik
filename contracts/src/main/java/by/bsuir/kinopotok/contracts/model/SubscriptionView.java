@@ -8,11 +8,13 @@ public record SubscriptionView(
         UUID id,
         String planCode,
         BigDecimal price,
+        String currency,
         int periodDays,
         String maxQuality,
         String status,
         LocalDateTime startsAt,
         LocalDateTime endsAt,
-        boolean autoRenew
+        boolean autoRenew,
+        UUID paymentId
 ) {
 }
